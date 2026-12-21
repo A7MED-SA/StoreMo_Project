@@ -40,11 +40,13 @@ function ProductContent() {
   const [size, setSize] = useState('')
   const [qty, setQty] = useState(1)
   const [added, setAdded] = useState(false)
+  const [imageIndex, setImageIndex] = useState(0)
 
   useEffect(() => {
     getProductBySlug(slug)
       .then((p) => {
         setProduct(p)
+        setImageIndex(0)
         if (p) {
           const first = p.product_variants.find((v) => v.stock > 0) ?? p.product_variants[0]
           setColor(first?.color ?? '')
@@ -95,7 +97,8 @@ function ProductContent() {
     )
   }
 
-  const image = product.product_images?.[0]?.url
+  const images = product.product_images ?? []
+  const image = images[imageIndex]?.url ?? images[0]?.url
 
   function handleAdd() {
     if (!variant || !product) return
@@ -132,6 +135,25 @@ function ProductContent() {
             )}
           </div>
           <span className="sticker absolute -top-3 right-4 -rotate-3 bg-lime">قطعة مميزة</span>
+          {images.length > 1 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {images.map((img, i) => (
+                <button
+                  key={img.id}
+                  type="button"
+                  onClick={() => setImageIndex(i)}
+                  aria-label={`عرض صورة ${i + 1}`}
+                  aria-pressed={i === imageIndex}
+                  className={`h-16 w-14 overflow-hidden rounded-lg border-[3px] bg-white transition-transform hover:-rotate-2 ${
+                    i === imageIndex ? 'border-brand' : 'border-ink/20'
+                  }`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={img.url} alt="" className="h-full w-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="md:sticky md:top-28">

@@ -25,18 +25,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     if (state === 'denied') router.replace('/admin/login')
   }, [state, router])
 
-  if (state !== 'ok') {
-    return (
-      <div className="mx-auto max-w-xl px-4 py-20 text-center">
-        <div className="block-card-flat p-8 text-muted">
-          {state === 'loading' ? 'بيتحقق من الصلاحية…' : 'مش مصرح، بنحوّلك…'}
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6">
+      {state !== 'ok' && (
+        <p className="mb-3 rounded-xl border-2 border-ink/10 bg-brand-soft/60 px-4 py-2 text-sm font-bold text-muted">
+          {state === 'loading' ? 'بيتحقق من الصلاحية…' : 'مش مصرح، بنحوّلك…'}
+        </p>
+      )}
       <div className="block-card flex flex-wrap items-center justify-between gap-3 p-3">
         <div className="flex items-center gap-2">
           <span className="grid h-9 w-9 place-items-center rounded-xl border-[3px] border-ink bg-brand text-white">

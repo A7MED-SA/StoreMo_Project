@@ -41,6 +41,7 @@ export type StoreSettings = {
   store_name: string
   whatsapp_number: string
   vodafone_cash_number: string
+  vodafone_cash_enabled: boolean
 }
 
 export type PaymentMethod = 'COD' | 'VODAFONE_CASH'

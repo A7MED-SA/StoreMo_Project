@@ -14,6 +14,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   INVALID_PHONE: 'رقم الموبايل غير صحيح (مثال: 01012345678).',
   TOO_MANY_ORDERS: 'في طلبات كتير من نفس الرقم في وقت قصير، حاول بعد شوية.',
   INVALID_PAYMENT_PROOF: 'إثبات التحويل غير صالح، ارفع الصورة تاني.',
+  WALLET_DISABLED: 'الدفع بفودافون كاش متوقف حاليًا، اختار الدفع عند الاستلام.',
 }
 
 export function mapOrderError(message: string): string {

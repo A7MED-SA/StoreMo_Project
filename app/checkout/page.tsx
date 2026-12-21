@@ -31,6 +31,11 @@ export default function CheckoutPage() {
 
   const subtotal = cartSubtotal(items)
   const shipping = Number(rates.find((r) => r.governorate === governorate)?.fee ?? 0)
+  const walletDisabled = settings ? !settings.vodafone_cash_enabled : false
+
+  useEffect(() => {
+    if (walletDisabled && payment === 'VODAFONE_CASH') setPayment('COD')
+  }, [walletDisabled, payment])
 
   if (!mounted) {
     return (
@@ -56,6 +61,7 @@ export default function CheckoutPage() {
     e.preventDefault()
     setError(null)
     if (!governorate) return setError('اختار المحافظة.')
+    if (walletDisabled && payment === 'VODAFONE_CASH') return setError('الدفع بفودافون كاش متوقف حاليًا.')
     if (payment === 'VODAFONE_CASH' && !proof) return setError('ارفع صورة إثبات التحويل.')
     setSubmitting(true)
 
@@ -163,16 +169,19 @@ export default function CheckoutPage() {
                 </button>
                 <button
                   type="button"
+                  disabled={walletDisabled}
                   onClick={() => setPayment('VODAFONE_CASH')}
                   aria-pressed={payment === 'VODAFONE_CASH'}
-                  className={`flex items-center gap-3 rounded-2xl border-[3px] border-ink p-4 text-right font-extrabold transition-colors ${
+                  className={`flex items-center gap-3 rounded-2xl border-[3px] border-ink p-4 text-right font-extrabold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
                     payment === 'VODAFONE_CASH' ? 'bg-pink shadow-block' : 'bg-white hover:bg-brand-soft'
                   }`}
                 >
                   <WalletIcon className="h-6 w-6 shrink-0" />
                   <span>
                     فودافون كاش
-                    <span className="block text-xs font-normal text-muted">تحويل + إثبات التحويل</span>
+                    <span className="block text-xs font-normal text-muted">
+                      {walletDisabled ? 'متوقف حاليًا' : 'تحويل + إثبات التحويل'}
+                    </span>
                   </span>
                   {payment === 'VODAFONE_CASH' && <CheckIcon className="mr-auto h-5 w-5" />}
                 </button>
