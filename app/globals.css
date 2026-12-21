@@ -1,12 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fdfbff;
-  --foreground: #1c1530;
-  --brand: #7c3aed;
-  --brand-soft: #f1e9ff;
-  --accent: #f97316;
+  --background: #fff9f0;
+  --foreground: #171421;
+  --brand: #6c2bd9;
+  --brand-soft: #f3ebff;
+  --accent: #ff5a3c;
   --muted: #6b6478;
+  --ink: #171421;
+  --paper: #fff9f0;
+  --lime: #c8f135;
+  --sky: #8bd3ff;
+  --butter: #ffd84d;
+  --pink: #ff9ec4;
+  --wa: #25d366;
+  --card: #ffffff;
+  --border-ink: #171421;
 }
 
 @theme inline {
@@ -16,10 +25,112 @@
   --color-brand-soft: var(--brand-soft);
   --color-accent: var(--accent);
   --color-muted: var(--muted);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-lime: var(--lime);
+  --color-sky: var(--sky);
+  --color-butter: var(--butter);
+  --color-pink: var(--pink);
+  --color-wa: var(--wa);
+  --color-card: var(--card);
   --font-sans: var(--font-cairo);
+  --font-display: var(--font-changa);
+  --shadow-block: 4px 4px 0 0 var(--ink);
+  --shadow-block-lg: 6px 6px 0 0 var(--ink);
+  --shadow-block-brand: 4px 4px 0 0 var(--brand);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  background-image: radial-gradient(rgba(23, 20, 33, 0.06) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+::selection {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .block-card {
+    @apply rounded-3xl border-[3px] border-ink bg-card shadow-block;
+  }
+
+  .block-card-flat {
+    @apply rounded-3xl border-[3px] border-ink bg-card;
+  }
+
+  .btn-primary,
+  .btn-accent,
+  .btn-ghost,
+  .btn-wa {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-[3px] border-ink px-6 py-3 font-extrabold transition-all duration-200 active:translate-x-px active:translate-y-px active:shadow-none;
+  }
+
+  .btn-primary {
+    @apply bg-brand text-white shadow-block hover:bg-brand/90;
+  }
+
+  .btn-accent {
+    @apply bg-butter text-ink shadow-block hover:bg-lime;
+  }
+
+  .btn-ghost {
+    @apply bg-card text-ink hover:bg-brand-soft;
+  }
+
+  .btn-wa {
+    @apply bg-wa text-ink hover:brightness-95;
+  }
+
+  .field {
+    @apply w-full rounded-2xl border-[3px] border-ink bg-white px-4 py-3 text-base transition-shadow placeholder:text-muted/70 focus:shadow-block focus:outline-none;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-full border-[3px] border-ink bg-card px-4 py-1.5 text-sm font-extrabold;
+  }
+
+  .sticker {
+    @apply inline-flex items-center gap-2 rounded-2xl border-[3px] border-ink px-4 py-2 text-sm font-extrabold shadow-block;
+  }
+
+  .section-title {
+    @apply font-display text-3xl font-extrabold sm:text-4xl;
+  }
+
+  .link-underline {
+    @apply underline decoration-2 underline-offset-4 hover:decoration-brand;
+  }
+}
+
+@keyframes marquee-rtl {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-rtl 22s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

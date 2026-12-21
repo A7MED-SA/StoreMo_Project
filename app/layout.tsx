@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
-import { Cairo } from "next/font/google";
+import { Cairo, Changa } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
 
 const cairo = Cairo({
   variable: "--font-cairo",
+  subsets: ["arabic", "latin"],
+  display: "swap",
+});
+
+const changa = Changa({
+  variable: "--font-changa",
   subsets: ["arabic", "latin"],
   display: "swap",
 });
@@ -20,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="ar"
       dir="rtl"
-      className={`${cairo.variable} h-full antialiased`}
+      className={`${cairo.variable} ${changa.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
         <SiteHeader />

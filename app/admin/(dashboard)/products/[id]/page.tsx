@@ -17,12 +17,12 @@ function EditProductContent() {
       .finally(() => setLoading(false))
   }, [id])
 
-  if (loading) return <p className="text-muted">بيحمّل…</p>
+  if (loading) return <div className="block-card-flat h-64 animate-pulse bg-brand-soft/60" />
   if (!product) return <p className="text-muted">المنتج مش موجود.</p>
 
   return (
     <section>
-      <h1 className="mb-6 text-2xl font-extrabold">تعديل المنتج</h1>
+      <h1 className="mb-6 font-display text-3xl font-extrabold">تعديل المنتج</h1>
       <ProductForm product={product} />
     </section>
   )
@@ -30,7 +30,7 @@ function EditProductContent() {
 
 export default function EditProductPage() {
   return (
-    <Suspense fallback={<p className="text-muted">بيحمّل…</p>}>
+    <Suspense fallback={<div className="block-card-flat h-64 animate-pulse bg-brand-soft/60" />}>
       <EditProductContent />
     </Suspense>
   )

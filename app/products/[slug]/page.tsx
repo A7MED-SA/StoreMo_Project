@@ -6,10 +6,24 @@ import { Suspense, useEffect, useMemo, useState } from 'react'
 import { getProductBySlug } from '@/lib/services/product-service'
 import { useCart } from '@/lib/store/cart'
 import type { Product } from '@/lib/types'
+import {
+  ArrowLeftIcon,
+  CartIcon,
+  CheckIcon,
+  MinusIcon,
+  PlusIcon,
+  ShirtIcon,
+} from '@/components/icons'
 
 export default function ProductPage() {
   return (
-    <Suspense fallback={<p className="p-10 text-muted">بيحمّل…</p>}>
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-6xl px-4 py-10">
+          <div className="block-card-flat h-96 animate-pulse bg-brand-soft/60" />
+        </div>
+      }
+    >
       <ProductContent />
     </Suspense>
   )
@@ -57,13 +71,26 @@ function ProductContent() {
   )
   const variant = product?.product_variants.find((v) => v.color === color && v.size === size)
 
-  if (loading) return <p className="p-10 text-muted">بيحمّل…</p>
-  if (error) return <p className="p-10 text-red-600">{error}</p>
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-10">
+        <div className="block-card-flat h-96 animate-pulse bg-brand-soft/60" />
+      </div>
+    )
+  }
+  if (error) {
+    return <p className="block-card-flat mx-4 my-10 bg-red-50 p-4 font-bold text-red-700">{error}</p>
+  }
   if (!product) {
     return (
-      <div className="p-10 text-center">
-        <p className="text-muted">المنتج مش موجود.</p>
-        <Link href="/products" className="mt-4 inline-block text-brand underline">ارجع للمنتجات</Link>
+      <div className="mx-auto max-w-xl px-4 py-20 text-center">
+        <div className="block-card p-10">
+          <ShirtIcon className="mx-auto h-16 w-16 text-muted" />
+          <p className="mt-4 font-display text-2xl font-extrabold">المنتج مش موجود</p>
+          <Link href="/products" className="btn-primary mt-6">
+            ارجع للمنتجات
+          </Link>
+        </div>
       </div>
     )
   }
@@ -86,88 +113,137 @@ function ProductContent() {
   }
 
   return (
-    <section className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-2">
-      <div className="overflow-hidden rounded-3xl bg-brand-soft">
-        {image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={image} alt={product.name} className="h-full w-full object-cover" />
-        ) : (
-          <div className="grid aspect-[3/4] place-items-center text-6xl">👕</div>
-        )}
-      </div>
+    <section className="mx-auto max-w-6xl px-4 py-10">
+      <Link href="/products" className="inline-flex items-center gap-1.5 text-sm font-extrabold hover:text-brand">
+        <ArrowLeftIcon className="h-4 w-4 rotate-180" />
+        كل المنتجات
+      </Link>
 
-      <div>
-        <h1 className="text-3xl font-extrabold">{product.name}</h1>
-        <p className="mt-2 text-2xl font-extrabold text-brand">{product.price} ج.م</p>
-        {product.description && <p className="mt-4 leading-relaxed text-muted">{product.description}</p>}
-
-        <div className="mt-6">
-          <p className="mb-2 font-bold">اللون</p>
-          <div className="flex flex-wrap gap-2">
-            {colors.map((c) => (
-              <button
-                key={c}
-                onClick={() => { setColor(c); setSize('') }}
-                className={`rounded-full border px-4 py-2 text-sm font-semibold ${
-                  c === color ? 'border-brand bg-brand text-white' : 'border-brand/20 bg-white'
-                }`}
-              >
-                {c}
-              </button>
-            ))}
+      <div className="mt-6 grid gap-8 md:grid-cols-2 md:items-start">
+        <div className="relative">
+          <div className="block-card relative overflow-hidden bg-sky">
+            {image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={image} alt={product.name} className="aspect-[3/4] h-full w-full object-cover" />
+            ) : (
+              <div className="grid aspect-[3/4] place-items-center">
+                <ShirtIcon className="h-24 w-24 text-ink/35" />
+              </div>
+            )}
           </div>
+          <span className="sticker absolute -top-3 right-4 -rotate-3 bg-lime">قطعة مميزة</span>
         </div>
 
-        <div className="mt-5">
-          <p className="mb-2 font-bold">المقاس</p>
-          <div className="flex flex-wrap gap-2">
-            {sizes.map((s) => {
-              const v = product.product_variants.find((x) => x.color === color && x.size === s)
-              const out = !v || v.stock === 0
-              return (
+        <div className="md:sticky md:top-28">
+          <h1 className="font-display text-3xl font-extrabold leading-snug sm:text-4xl">{product.name}</h1>
+          <p className="mt-3 font-display text-3xl font-extrabold text-brand">
+            {product.price} <span className="text-lg">ج.م</span>
+          </p>
+          {product.description && (
+            <p className="mt-4 leading-relaxed text-muted">{product.description}</p>
+          )}
+
+          <div className="mt-6">
+            <p className="mb-2 font-extrabold">
+              اللون {color && <span className="text-muted">— {color}</span>}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {colors.map((c) => (
                 <button
-                  key={s}
-                  disabled={out}
-                  onClick={() => setSize(s)}
-                  className={`rounded-xl border px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40 ${
-                    s === size ? 'border-brand bg-brand text-white' : 'border-brand/20 bg-white'
+                  key={c}
+                  onClick={() => {
+                    setColor(c)
+                    setSize('')
+                    setQty(1)
+                  }}
+                  aria-pressed={c === color}
+                  className={`rounded-full border-[3px] border-ink px-4 py-2 text-sm font-extrabold transition-colors ${
+                    c === color ? 'bg-brand text-white' : 'bg-white hover:bg-brand-soft'
                   }`}
                 >
-                  {s}
+                  {c}
                 </button>
-              )
-            })}
+              ))}
+            </div>
           </div>
-        </div>
 
-        <div className="mt-6 flex items-center gap-3">
-          <p className="font-bold">الكمية</p>
-          <div className="flex items-center gap-2 rounded-xl border border-brand/20 bg-white px-2 py-1">
-            <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="px-2 text-lg font-bold">−</button>
-            <span className="w-6 text-center">{qty}</span>
-            <button
-              onClick={() => setQty((q) => Math.min(q + 1, variant?.stock ?? 99))}
-              className="px-2 text-lg font-bold"
-            >+</button>
+          <div className="mt-5">
+            <p className="mb-2 font-extrabold">المقاس</p>
+            <div className="flex flex-wrap gap-2">
+              {sizes.map((s) => {
+                const v = product.product_variants.find((x) => x.color === color && x.size === s)
+                const out = !v || v.stock === 0
+                return (
+                  <button
+                    key={s}
+                    disabled={out}
+                    onClick={() => {
+                      setSize(s)
+                      setQty(1)
+                    }}
+                    aria-pressed={s === size}
+                    className={`min-w-12 rounded-xl border-[3px] border-ink px-4 py-2 text-sm font-extrabold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                      s === size ? 'bg-brand text-white' : 'bg-white hover:bg-brand-soft'
+                    }`}
+                  >
+                    {s}
+                  </button>
+                )
+              })}
+            </div>
           </div>
-          <span className="text-sm text-muted">
-            {variant && variant.stock > 0 ? `متاح ${variant.stock} قطعة` : 'خلص من المخزون'}
-          </span>
-        </div>
 
-        <button
-          onClick={handleAdd}
-          disabled={!variant || variant.stock === 0}
-          className="mt-8 w-full rounded-full bg-brand py-3 font-bold text-white transition hover:bg-brand/90 disabled:opacity-40"
-        >
-          {added ? 'اتضافت للسلة ✓' : 'أضف للسلة'}
-        </button>
-        <button
-          onClick={() => router.push('/cart')}
-          className="mt-3 w-full rounded-full border border-brand py-3 font-bold text-brand"
-        >
-          روح للسلة
-        </button>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <p className="font-extrabold">الكمية</p>
+            <div className="flex items-center gap-1 rounded-full border-[3px] border-ink bg-white p-1">
+              <button
+                onClick={() => setQty((q) => Math.max(1, q - 1))}
+                aria-label="تقليل الكمية"
+                className="grid h-8 w-8 place-items-center rounded-full hover:bg-brand-soft"
+              >
+                <MinusIcon className="h-4 w-4" />
+              </button>
+              <span className="w-8 text-center font-extrabold">{qty}</span>
+              <button
+                onClick={() => setQty((q) => Math.min(q + 1, variant?.stock ?? 99))}
+                aria-label="زيادة الكمية"
+                className="grid h-8 w-8 place-items-center rounded-full hover:bg-brand-soft"
+              >
+                <PlusIcon className="h-4 w-4" />
+              </button>
+            </div>
+            <span className={`chip text-xs ${variant && variant.stock > 0 ? 'bg-lime' : 'bg-paper text-muted'}`}>
+              {variant && variant.stock > 0 ? `متاح ${variant.stock} قطعة` : 'خلص من المخزون'}
+            </span>
+          </div>
+
+          <button
+            onClick={handleAdd}
+            disabled={!variant || variant.stock === 0}
+            className={`mt-8 w-full ${added ? 'btn-accent' : 'btn-primary'} disabled:opacity-40`}
+          >
+            {added ? (
+              <>
+                <CheckIcon className="h-5 w-5" />
+                اتضافت للسلة
+              </>
+            ) : (
+              <>
+                <CartIcon className="h-5 w-5" />
+                أضف للسلة
+              </>
+            )}
+          </button>
+          <button onClick={() => router.push('/cart')} className="btn-ghost mt-3 w-full">
+            روح للسلة
+          </button>
+
+          <ul className="mt-6 space-y-2 text-sm text-muted">
+            <li>• الدفع عند الاستلام أو فودافون كاش.</li>
+            <li>• الشحن لكل محافظات مصر، والسعر حسب المحافظة.</li>
+            <li>• بعد الطلب بنكلمك على واتساب للتأكيد.</li>
+          </ul>
+        </div>
       </div>
     </section>
   )
