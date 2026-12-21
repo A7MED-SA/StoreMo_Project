@@ -12,3 +12,9 @@ export async function getStoreSettings(): Promise<StoreSettings> {
   if (error) throw new Error(error.message)
   return data as StoreSettings
 }
+
+export async function updateStoreSettings(settings: StoreSettings): Promise<void> {
+  const supabase = createBrowserClient()
+  const { error } = await supabase.from('store_settings').update(settings).eq('id', 1)
+  if (error) throw new Error(error.message)
+}

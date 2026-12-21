@@ -23,3 +23,20 @@ export async function getShippingFee(governorate: string): Promise<number | null
   if (error) throw new Error(error.message)
   return data ? Number(data.fee) : null
 }
+
+export async function upsertShippingRate(governorate: string, fee: number): Promise<void> {
+  const supabase = createBrowserClient()
+  const { error } = await supabase
+    .from('shipping_rates')
+    .upsert({ governorate, fee })
+  if (error) throw new Error(error.message)
+}
+
+export async function deleteShippingRate(governorate: string): Promise<void> {
+  const supabase = createBrowserClient()
+  const { error } = await supabase
+    .from('shipping_rates')
+    .delete()
+    .eq('governorate', governorate)
+  if (error) throw new Error(error.message)
+}
