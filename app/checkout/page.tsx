@@ -60,7 +60,8 @@ export default function CheckoutPage() {
       })
 
       clear()
-      router.push(`/order-success?number=${encodeURIComponent(result.order_number)}&total=${result.total}`)
+      sessionStorage.setItem('store-mo-last-order', JSON.stringify(result))
+      router.push('/order-success')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'حصل خطأ، حاول تاني.')
     } finally {
@@ -76,7 +77,9 @@ export default function CheckoutPage() {
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <input name="name" required placeholder="الاسم بالكامل" className={field} />
-        <input name="phone" required placeholder="رقم الموبايل / واتساب" inputMode="tel" className={field} />
+        <input name="phone" required placeholder="رقم الموبايل / واتساب" inputMode="tel"
+          pattern="01[0-9]{9}" title="رقم موبايل مصري 11 رقم يبدأ بـ 01"
+          className={field} />
         <select value={governorate} onChange={(e) => setGovernorate(e.target.value)} required className={field}>
           <option value="">اختار المحافظة</option>
           {rates.map((r) => <option key={r.governorate} value={r.governorate}>{r.governorate} (+{r.fee} ج.م شحن)</option>)}

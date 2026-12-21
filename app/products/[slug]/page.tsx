@@ -41,6 +41,12 @@ function ProductContent() {
       .finally(() => setLoading(false))
   }, [slug])
 
+  useEffect(() => {
+    if (!added) return
+    const timer = setTimeout(() => setAdded(false), 1500)
+    return () => clearTimeout(timer)
+  }, [added])
+
   const colors = useMemo(
     () => [...new Set(product?.product_variants.map((v) => v.color) ?? [])],
     [product],
@@ -77,7 +83,6 @@ function ProductContent() {
       image,
     })
     setAdded(true)
-    setTimeout(() => setAdded(false), 1500)
   }
 
   return (

@@ -11,6 +11,9 @@ const ERROR_MESSAGES: Record<string, string> = {
   PRODUCT_UNAVAILABLE: 'المنتج ده غير متاح حاليًا.',
   VARIANT_NOT_FOUND: 'الاختيار اللي طلبته غير متاح.',
   INVALID_QUANTITY: 'الكمية غير صحيحة.',
+  INVALID_PHONE: 'رقم الموبايل غير صحيح (مثال: 01012345678).',
+  TOO_MANY_ORDERS: 'في طلبات كتير من نفس الرقم في وقت قصير، حاول بعد شوية.',
+  INVALID_PAYMENT_PROOF: 'إثبات التحويل غير صالح، ارفع الصورة تاني.',
 }
 
 export function mapOrderError(message: string): string {
