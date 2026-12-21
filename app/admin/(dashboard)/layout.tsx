@@ -9,6 +9,7 @@ import { ShirtIcon } from '@/components/icons'
 const NAV = [
   { href: '/admin/orders', label: 'الطلبات' },
   { href: '/admin/products', label: 'المنتجات' },
+  { href: '/admin/categories', label: 'الأقسام' },
   { href: '/admin/shipping', label: 'الشحن' },
   { href: '/admin/settings', label: 'الإعدادات' },
 ]
