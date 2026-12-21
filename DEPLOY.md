@@ -14,10 +14,14 @@
 
 ## 2) تطبيق السكيما والبيانات
 
-من **SQL Editor** نفذ بالترتيب:
+من **SQL Editor** نفذ الملفات دي بالترتيب (كلها idempotent تقريبًا لكن الترتيب مهم):
 
-1. محتوى `supabase/migrations/20261221000000_init.sql` (الجداول + RLS + buckets + دالة الطلب).
-2. محتوى `supabase/seed.sql` (منتجات وأقسام ومحافظات تجريبية).
+1. `supabase/migrations/20261221000000_init.sql` (الجداول + RLS + buckets + دالة الطلب).
+2. `supabase/migrations/20261222000000_review_fixes.sql` (إرجاع المخزون عند الإلغاء + حدود رفع الإثبات).
+3. `supabase/migrations/20261223000000_hardening.sql` (حماية المنتجات المخفية + rate limit + تحقق الموبايل والإثبات).
+4. `supabase/migrations/20261223000001_advisor_fixes.sql` (indexes ناقصة + إقفال دالة الـ trigger).
+5. `supabase/migrations/20261224000000_wallet_toggle.sql` (إقفال/فتح الدفع بفودافون كاش من الإعدادات).
+6. `supabase/seed.sql` (منتجات وأقسام ومحافظات تجريبية).
 
 > الـ migration بتنشئ بنفسها الـ buckets: `product-images` (عام للقراءة) و
 > `payment-proofs` (خاص). لو ظهرت مشكلة، اعملهم يدويًا من **Storage**.
@@ -46,7 +50,17 @@ insert into admin_users (user_id) values ('<user-uuid>');
    - `NEXT_PUBLIC_WHATSAPP_NUMBER` (رقم الواتساب بصيغة دولية بدون +)
 4. اضغط **Deploy**. وبعد ما يخلص، المتجر شغال على الدومين المجاني `*.vercel.app`.
 
-## 5) بعد النشر
+> الكود فيه بالفعل `@vercel/analytics` و`@vercel/speed-insights` في `app/layout.tsx`، فمحتاج بس تفعّلهم من لوحة Vercel (الخطوة الجاية).
+
+## 5) المراقبة (Monitoring) — كلها مجانية
+
+1. **Vercel Analytics**: من المشروع في Vercel → تبويب **Analytics** → **Enable**. هتشوف الزيارات، الصفحات الأكثر مشاهدة، والمصادر. (الكود جاهز.)
+2. **Vercel Speed Insights**: نفس المكان → **Speed Insights** → **Enable**. بيقيس Core Web Vitals (LCP, INP, CLS) لكل صفحة.
+3. **اللوجز**: Project → **Logs** (طلبات السيرفر والأخطاء)، وSupabase Dashboard → **Logs** (API / Postgres / Auth / Storage) لمشاكل قاعدة البيانات والرفع.
+4. **مراقبة توقف الموقع (اختياري)**: اعمل حساب مجاني على UptimeRobot أو Better Stack وحط الدومين — هيبعتلك إيميل لو الموقع وقع.
+5. **أخطاء الـ JS (اختياري)**: Sentry فيه خطة مجانية؛ لو عايزه أضيف لك التكامل لما تعمل الحساب وتحط الـ DSN.
+
+## 6) بعد النشر
 
 - ادخل `/admin/settings` وحدّث: اسم المتجر، رقم الواتساب، ورقم فودافون كاش.
 - جرّب طلب تجريبي من المتجر وتأكد إنه ظهر في `/admin/orders`.
