@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { deleteCategory, listAllCategories, saveCategory } from '@/lib/services/category-service'
-import { normalizeCategorySlug } from '@/lib/domain/category-slug'
+import { normalizeSlug } from '@/lib/domain/slug'
 import type { Category } from '@/lib/types'
 import { PlusIcon } from '@/components/icons'
 
@@ -43,7 +43,7 @@ export default function AdminCategoriesPage() {
     setError(null)
 
     const cleanName = name.trim()
-    const cleanSlug = normalizeCategorySlug(slug)
+    const cleanSlug = normalizeSlug(slug)
     if (!cleanName) return setError('اكتب اسم القسم.')
     if (!cleanSlug) return setError('الـ slug لازم حروف لاتينية أو أرقام.')
 
@@ -93,7 +93,7 @@ export default function AdminCategoriesPage() {
             <input
               id="c-slug"
               value={slug}
-              onChange={(e) => setSlug(normalizeCategorySlug(e.target.value))}
+              onChange={(e) => setSlug(normalizeSlug(e.target.value))}
               required
               dir="ltr"
               className="field text-left"

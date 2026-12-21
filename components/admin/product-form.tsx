@@ -10,6 +10,7 @@ import {
   type VariantInput,
 } from '@/lib/services/admin-product-service'
 import { listCategories } from '@/lib/services/product-service'
+import { normalizeSlug } from '@/lib/domain/slug'
 import type { Category, Product } from '@/lib/types'
 import { PlusIcon, TrashIcon, UploadIcon } from '@/components/icons'
 
@@ -91,7 +92,7 @@ export function ProductForm({ product }: { product?: Product }) {
             <label htmlFor="p-slug" className="mb-1.5 block text-sm font-extrabold">
               Slug <span className="font-normal text-muted">(لاتيني)</span>
             </label>
-            <input id="p-slug" value={slug} onChange={(e) => setSlug(e.target.value)} required dir="ltr" className="field text-left" />
+            <input id="p-slug" value={slug} onChange={(e) => setSlug(normalizeSlug(e.target.value))} required dir="ltr" className="field text-left" />
           </div>
           <div>
             <label htmlFor="p-price" className="mb-1.5 block text-sm font-extrabold">السعر (ج.م)</label>

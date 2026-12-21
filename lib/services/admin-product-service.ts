@@ -4,6 +4,13 @@ import { createBrowserClient } from '@/lib/supabase/client'
 import { planVariantSync } from '@/lib/domain/variant-sync'
 import type { Product } from '@/lib/types'
 
+type SupabaseError = { code?: string; message: string }
+
+export function mapProductError(error: SupabaseError): string {
+  if (error.code === '23505') return 'الـ slug ده مستخدم في منتج تاني.'
+  return error.message
+}
+
 export type ProductInput = {
   id?: string
   name: string
@@ -44,12 +51,12 @@ export async function saveProduct(input: ProductInput): Promise<string> {
 
   if (input.id) {
     const { error } = await supabase.from('products').update(payload).eq('id', input.id)
-    if (error) throw new Error(error.message)
+    if (error) throw new Error(mapProductError(error))
     return input.id
   }
 
   const { data, error } = await supabase.from('products').insert(payload).select('id').single()
-  if (error) throw new Error(error.message)
+  if (error) throw new Error(mapProductError(error))
   return data.id as string
 }
 
