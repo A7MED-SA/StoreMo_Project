@@ -1,6 +1,7 @@
 'use client'
 
 import { createBrowserClient } from '@/lib/supabase/client'
+import { planVariantSync } from '@/lib/domain/variant-sync'
 import type { Product } from '@/lib/types'
 
 export type ProductInput = {
@@ -78,14 +79,34 @@ export async function replaceImages(productId: string, urls: string[]): Promise<
 
 export async function replaceVariants(productId: string, variants: VariantInput[]): Promise<void> {
   const supabase = createBrowserClient()
-  const { error: delError } = await supabase.from('product_variants').delete().eq('product_id', productId)
-  if (delError) throw new Error(delError.message)
 
-  if (variants.length === 0) return
-  const { error } = await supabase
+  const { data: existing, error: readError } = await supabase
     .from('product_variants')
-    .insert(variants.map((v) => ({ product_id: productId, ...v })))
-  if (error) throw new Error(error.message)
+    .select('id, color, size, stock')
+    .eq('product_id', productId)
+  if (readError) throw new Error(readError.message)
+
+  const plan = planVariantSync(existing ?? [], variants)
+
+  if (plan.toDelete.length > 0) {
+    const { error } = await supabase.from('product_variants').delete().in('id', plan.toDelete)
+    if (error) throw new Error(error.message)
+  }
+
+  for (const update of plan.toUpdate) {
+    const { error } = await supabase
+      .from('product_variants')
+      .update({ stock: update.stock })
+      .eq('id', update.id)
+    if (error) throw new Error(error.message)
+  }
+
+  if (plan.toInsert.length > 0) {
+    const { error } = await supabase
+      .from('product_variants')
+      .insert(plan.toInsert.map((v) => ({ product_id: productId, ...v })))
+    if (error) throw new Error(error.message)
+  }
 }
 
 export async function uploadProductImage(file: File): Promise<string> {
